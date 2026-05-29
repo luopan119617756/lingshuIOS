@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>灵枢 · lingShuIOS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:#080c22;color:#e2e8f0;overflow:hidden;height:100vh}
+/* DESKTOP - 全屏桌面 */
+.desktop{position:fixed;inset:0;background:#080c22;display:flex;flex-direction:column;overflow:hidden}
+/* 壁纸区域 */
+.wallpaper{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.wallpaper div{position:absolute;border-radius:50%;filter:blur(80px)}
+.g1{width:600px;height:600px;background:rgba(99,102,241,0.08);top:-200px;right:-200px}
+.g2{width:400px;height:400px;background:rgba(52,211,153,0.06);bottom:-100px;left:-100px}
+.g3{width:300px;height:300px;background:rgba(139,92,246,0.06);top:40%;left:50%;transform:translate(-50%,-50%)}
+
+/* 桌面图标区 */
+.desktop-icons{position:relative;z-index:1;flex:1;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,72px);grid-auto-rows:80px;gap:8px;align-content:start}
+.d-icon{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:10px;cursor:pointer;transition:.15s;width:72px}
+.d-icon:hover{background:rgba(255,255,255,0.06)}
+.d-icon .i{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.1)}
+.d-icon .l{font-size:10px;text-align:center;color:#94a3b8;line-height:1.2;max-width:64px}
+
+/* 底部任务栏 */
+.taskbar{position:relative;z-index:10;height:52px;background:rgba(13,18,51,0.95);border-top:1px solid rgba(99,102,241,0.1);display:flex;align-items:center;padding:0 12px;gap:4px;backdrop-filter:blur(20px)}
+.taskbar .start{padding:6px 10px;border-radius:8px;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:6px}
+.taskbar .start:hover{background:rgba(255,255,255,0.06)}
+.taskbar .tabs{flex:1;display:flex;gap:2px;align-items:center;overflow-x:auto;padding:0 8px}
+.taskbar .tabs::-webkit-scrollbar{display:none}
+.taskbar .tab{padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:4px;color:#94a3b8}
+.taskbar .tab:hover,.taskbar .tab.active{background:rgba(99,102,241,0.12);color:#e2e8f0}
+.taskbar .tray{display:flex;align-items:center;gap:6px;font-size:11px;color:#64748b;margin-left:auto}
+.taskbar .tray .clock{font-size:11px;font-weight:500;color:#94a3b8}
+
+/* 窗口系统 */
+.window{position:absolute;background:rgba(13,18,51,0.96);border:1px solid rgba(99,102,241,0.12);border-radius:12px;overflow:hidden;z-index:50;min-width:300px;min-height:200px;box-shadow:0 20px 60px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.05);backdrop-filter:blur(30px)}
+.window.drag{cursor:grab}
+.window.maximized{top:0!important;left:0!important;width:100%!important;height:calc(100% - 52px)!important;border-radius:0}
+.window-header{display:flex;align-items:center;padding:10px 12px;gap:8px;border-bottom:1px solid rgba(99,102,241,0.06)}
+.window-header .dots{display:flex;gap:6px}
+.window-header .dot{width:10px;height:10px;border-radius:50%;cursor:pointer}
+.dot-r{background:#ef4444}.dot-y{background:#eab308}.dot-g{background:#22c55e}
+.window-header .title{flex:1;font-size:12px;color:#64748b;text-align:center}
+.window-body{padding:16px;overflow-y:auto;height:calc(100% - 40px);font-size:13px}
+
+/* 底部浮动按钮 */
+.float-agent{position:fixed;bottom:64px;right:16px;z-index:100;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#818cf8,#7c3aed);border:none;color:#fff;font-size:20px;cursor:pointer;box-shadow:0 4px 20px rgba(99,102,241,0.3)}
+
+@media(max-width:600px){
+  .desktop-icons{grid-template-columns:repeat(auto-fill,60px);padding:12px;gap:4px}
+  .d-icon{width:60px;padding:4px}
+  .d-icon .i{width:40px;height:40px;font-size:16px}
+  .d-icon .l{font-size:9px}
+  .window{min-width:calc(100vw - 24px)!important;left:12px!important;width:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="desktop">
+
+<!-- 背景光晕 -->
+<div class="wallpaper"><div class="g1"></div><div class="g2"></div><div class="g3"></div></div>
+
+<!-- 桌面图标 -->
+<div class="desktop-icons" id="deskIcons">
+  <div class="d-icon" onclick="openWin('chat')"><div class="i" style="background:rgba(99,102,241,0.15);border-color:rgba(99,102,241,0.2)">💬</div><div class="l">AI对话</div></div>
+  <div class="d-icon" onclick="openWin('eco')"><div class="i">🌐</div><div class="l">智能体生态</div></div>
+  <div class="d-icon" onclick="openWin('skills')"><div class="i">🧩</div><div class="l">技能中心</div></div>
+  <div class="d-icon" onclick="openWin('region')"><div class="i">🗺️</div><div class="l">地域人设</div></div>
+  <div class="d-icon" onclick="openWin('memory')"><div class="i">🧠</div><div class="l">记忆系统</div></div>
+  <div class="d-icon" onclick="openWin('settings')"><div class="i">⚙️</div><div class="l">系统设置</div></div>
+  <div class="d-icon" onclick="openWin('voice')"><div class="i">🎙️</div><div class="l">语音工坊</div></div>
+  <div class="d-icon"><div class="i">📁</div><div class="l">文件管理</div></div>
+  <div class="d-icon"><div class="i">🔌</div><div class="l">MCP工具</div></div>
+  <div class="d-icon"><div class="i">📄</div><div class="l">文档</div></div>
+</div>
+
+<!-- 浮动助手 -->
+<button class="float-agent" onclick="toggleChat()">✦</button>
+
+<!-- 窗口容器 -->
+<div id="windows"></div>
+
+<!-- 底部任务栏 -->
+<div class="taskbar">
+  <div class="start" onclick="openWin('launcher')">✦</div>
+  <div class="tabs" id="taskbarTabs"></div>
+  <div class="tray">
+    <span>🔊</span>
+    <span>📶</span>
+    <span>🔋</span>
+    <span class="clock" id="clock">18:30</span>
+  </div>
+</div>
+
+</div>
+
+<script>
+// 时钟
+function updateClock(){const d=new Date();document.getElementById('clock').textContent=d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')}
+updateClock();setInterval(updateClock,10000)
+
+// 窗口管理
+let winCount=0;
+const winPositions=[{top:60,left:80},{top:80,left:160},{top:40,left:40},{top:100,left:200}];
+
+const winContents={
+  chat:`<h4>💬 AI对话</h4><p style="color:#64748b;margin:8px 0;font-size:12px">当前人设：陕西·关中话</p><div id="chatBox" style="height:200px;overflow-y:auto;margin:8px 0;padding:8px;background:rgba(0,0,0,0.2);border-radius:8px"><div style="margin-bottom:8px;font-size:12px">灵枢：您好！我是灵枢，您的智能助手。有什么可以帮您的吗？</div></div><div style="display:flex;gap:4px"><input id="chatInput" style="flex:1;padding:8px;background:rgba(255,255,255,0.05);border:1px solid #334155;border-radius:6px;color:#e2e8f0;outline:none" placeholder="输入消息..."><button onclick="sendChat()" style="padding:8px 14px;background:#818cf8;border:none;border-radius:6px;color:#fff;cursor:pointer">发送</button></div>`,
+  eco:`<h4>🌐 智能体生态</h4><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px">
+<div style="background:#13184a;border-radius:8px;padding:12px;text-align:center"><div style="font-size:24px">🧠</div><div style="font-size:11px;margin-top:4px">豆包·文本</div><span style="color:#22c55e;font-size:9px">● 在线</span></div>
+<div style="background:#13184a;border-radius:8px;padding:12px;text-align:center"><div style="font-size:24px">👁️</div><div style="font-size:11px;margin-top:4px">豆包·视觉</div><span style="color:#22c55e;font-size:9px">● 在线</span></div>
+<div style="background:#13184a;border-radius:8px;padding:12px;text-align:center"><div style="font-size:24px">🤖</div><div style="font-size:11px;margin-top:4px">DeepSeek</div><span style="color:#22c55e;font-size:9px">● 在线</span></div>
+<div style="background:#13184a;border-radius:8px;padding:12px;text-align:center"><div style="font-size:24px">🔧</div><div style="font-size:11px;margin-top:4px">n8n</div><span style="color:#22c55e;font-size:9px">● V2.22</span></div>
+</div>`,
+  skills:`<h4>🧩 技能中心</h4><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px">
+<div style="background:#13184a;border-radius:8px;padding:10px;text-align:center;font-size:12px">📝 文案创作 <span style="color:#22c55e;font-size:9px">免费</span></div>
+<div style="background:#13184a;border-radius:8px;padding:10px;text-align:center;font-size:12px">🎨 图片生成 <span style="color:#22c55e;font-size:9px">免费</span></div>
+<div style="background:#13184a;border-radius:8px;padding:10px;text-align:center;font-size:12px">📊 行情查询 <span style="color:#22c55e;font-size:9px">免费</span></div>
+<div style="background:#13184a;border-radius:8px;padding:10px;text-align:center;font-size:12px">🌐 网页生成 <span style="color:#22c55e;font-size:9px">免费</span></div>
+<div style="background:#13184a;border-radius:8px;padding:10px;text-align:center;font-size:12px">🎬 视频制作 <span style="color:#fbbf24;font-size:9px">积分</span></div>
+<div style="background:#13184a;border-radius:8px;padding:10px;text-align:center;font-size:12px">🗣️ 语音对话 <span style="color:#22c55e;font-size:9px">免费</span></div>
+</div>`,
+  region:`<h4>🗺️ 地域人设引擎</h4><p style="color:#64748b;font-size:11px;margin:4px 0">来人说什么方言，AI回什么话 · 15省已入库</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+<div style="background:#13184a;border-radius:8px;padding:10px"><span style="font-size:16px">🟠</span> 陕西·关中话<span style="color:#22c55e;font-size:9px;float:right">活跃</span></div>
+<div style="background:#13184a;border-radius:8px;padding:10px"><span style="font-size:16px">🟢</span> 四川·四川话<span style="color:#22c55e;font-size:9px;float:right">活跃</span></div>
+<div style="background:#13184a;border-radius:8px;padding:10px"><span style="font-size:16px">🔵</span> 广东·粤语<span style="color:#22c55e;font-size:9px;float:right">活跃</span></div>
+<div style="background:#13184a;border-radius:8px;padding:10px"><span style="font-size:16px">🟣</span> 湖南·湘语<span style="color:#22c55e;font-size:9px;float:right">活跃</span></div>
+<div style="background:#13184a;border-radius:8px;padding:10px"><span style="font-size:16px">🟡</span> 河南·中原话<span style="color:#22c55e;font-size:9px;float:right">活跃</span></div>
+<div style="background:#13184a;border-radius:8px;padding:10px"><span style="font-size:16px">🔴</span> 北京·北京话<span style="color:#94a3b8;font-size:9px;float:right">已入库</span></div>
+<div style="background:#13184a;border-radius:8px;padding:10px"><span style="font-size:16px">🟢</span> 上海·吴语<span style="color:#94a3b8;font-size:9px;float:right">已入库</span></div>
+<div style="background:#13184a;border-radius:8px;padding:10px"><span style="font-size:16px">🔵</span> 东北·东北话<span style="color:#94a3b8;font-size:9px;float:right">已入库</span></div>
+<div style="background:#13184a;border-radius:8px;padding:10px"><span style="font-size:16px">🟠</span> 山东·山东话<span style="color:#94a3b8;font-size:9px;float:right">已入库</span></div>
+<div style="background:#13184a;border-radius:8px;padding:10px"><span style="font-size:16px">🟣</span> 山西·晋语<span style="color:#94a3b8;font-size:9px;float:right">已入库</span></div>
+</div>`
+  memory:`<h4>🧠 记忆系统</h4><div style="display:flex;gap:8px;margin:8px 0">
+<div style="background:#13184a;border-radius:8px;padding:10px;flex:1;text-align:center"><div style="font-size:18px;font-weight:700">30+</div><div style="font-size:9px;color:#64748b">记忆条目</div></div>
+<div style="background:#13184a;border-radius:8px;padding:10px;flex:1;text-align:center"><div style="font-size:18px;font-weight:700">5</div><div style="font-size:9px;color:#64748b">自动cron</div></div>
+<div style="background:#13184a;border-radius:8px;padding:10px;flex:1;text-align:center"><div style="font-size:18px;font-weight:700">永久</div><div style="font-size:9px;color:#64748b">记忆类型</div></div>
+</div><div style="background:#13184a;border-radius:6px;padding:8px;font-size:11px;margin:4px 0">📝 今日工作日志 · 已固化</div>
+<div style="background:#13184a;border-radius:6px;padding:8px;font-size:11px;margin:4px 0">🧬 共生体进化记录 · 活跃</div>`,
+  settings:`<h4>⚙️ 系统设置</h4><div style="margin-top:8px">
+<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1e293b;font-size:12px"><span>🧠 AI引擎</span><span style="color:#22c55e;font-size:10px">豆包+DeepSeek</span></div>
+<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1e293b;font-size:12px"><span>🗺️ 地域人设</span><span style="color:#94a3b8;font-size:10px">15省</span></div>
+<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1e293b;font-size:12px"><span>🔌 MCP工具</span><span style="color:#94a3b8;font-size:10px">61工具</span></div>
+<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1e293b;font-size:12px"><span>🔐 API Key</span><span style="color:#22c55e;font-size:10px">4个已配</span></div>
+<div style="display:flex;justify-content:space-between;padding:8px 0;font-size:12px"><span>🔄 自动化流水线</span><span style="color:#22c55e;font-size:10px">5条运行</span></div>
+</div>`,
+  voice:`<h4>🎙️ 语音工坊</h4><div style="display:flex;gap:8px;margin:8px 0">
+<div style="background:#13184a;border-radius:8px;padding:8px;flex:1;text-align:center"><div style="font-size:16px;font-weight:700">TTS</div><div style="font-size:9px;color:#64748b">文字转语音</div></div>
+<div style="background:#13184a;border-radius:8px;padding:8px;flex:1;text-align:center"><div style="font-size:16px;font-weight:700">STT</div><div style="font-size:9px;color:#64748b">语音转文字</div></div>
+</div><div style="background:#13184a;border-radius:6px;padding:8px;font-size:11px;margin:4px 0">🔊 陕西话·男声 <span style="color:#22c55e;font-size:9px;float:right">就绪</span></div>
+<div style="background:#13184a;border-radius:6px;padding:8px;font-size:11px;margin:4px 0">🔊 四川话·女声 <span style="color:#22c55e;font-size:9px;float:right">就绪</span></div>`,
+  launcher:`<h4>✦ lingshuIOS</h4><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px">
+${['💬AI对话','🌐生态','🧩技能','🗺️地域','🧠记忆','⚙️设置','🎙️语音','📁文件','🔌MCP'].map((x,i)=>`<div onclick="openWin(['chat','eco','skills','region','memory','settings','voice'][${i}])" style="background:#13184a;border-radius:8px;padding:12px;text-align:center;cursor:pointer;font-size:11px">${x}</div>`).join('')}
+</div>`
+};
+
+function openWin(type){
+  const pos = winPositions[winCount % winPositions.length];
+  winCount++;
+  const id = 'win-'+Date.now();
+  const html = `<div class="window" id="${id}" style="top:${pos.top+winCount*10}px;left:${pos.left+winCount*10}px;width:420px;height:340px">
+    <div class="window-header" onmousedown="startDrag('${id}',event)">
+      <div class="dots"><span class="dot dot-r" onclick="closeWin('${id}')"></span><span class="dot dot-y"></span><span class="dot dot-g" onclick="maxWin('${id}')"></span></div>
+      <div class="title">${type}</div>
+    </div>
+    <div class="window-body">${winContents[type]||'<p>内容加载中...</p>'}</div>
+  </div>`;
+  document.getElementById('windows').insertAdjacentHTML('beforeend',html);
+  // 加任务栏
+  const tabs = document.getElementById('taskbarTabs');
+  const tab = document.createElement('div');
+  tab.className='tab active';
+  tab.textContent='✦ '+type;
+  tab.onclick=()=>{document.getElementById(id)?.style.setProperty('z-index','100');};
+  tab.id='tab-'+id;
+  tabs.appendChild(tab);
+}
+
+function closeWin(id){
+  document.getElementById(id)?.remove();
+  document.getElementById('tab-'+id)?.remove();
+}
+function maxWin(id){
+  const w=document.getElementById(id);
+  if(w) w.classList.toggle('maximized');
+}
+function startDrag(id,e){
+  const w=document.getElementById(id);
+  if(!w||w.classList.contains('maximized'))return;
+  const rect=w.getBoundingClientRect();
+  const dx=e.clientX-rect.left,dy=e.clientY-rect.top;
+  function onMove(ev){w.style.left=(ev.clientX-dx)+'px';w.style.top=(ev.clientY-dy)+'px';}
+  function onUp(){document.removeEventListener('mousemove',onMove);document.removeEventListener('mouseup',onUp);}
+  document.addEventListener('mousemove',onMove);document.addEventListener('mouseup',onUp);
+}
+
+let chatOpen=false;
+function toggleChat(){if(!chatOpen){openWin('chat');chatOpen=true;}else{chatOpen=false;}}
+
+function sendChat(){
+  const inp=document.getElementById('chatInput');
+  if(!inp||!inp.value.trim())return;
+  const box=document.getElementById('chatBox');
+  if(!box)return;
+  box.innerHTML+=`<div style="margin-bottom:6px;text-align:right;font-size:12px">您：${inp.value}</div>`;
+  box.innerHTML+=`<div style="margin-bottom:6px;font-size:12px;color:#818cf8">灵枢：收到，已处理！</div>`;
+  inp.value='';box.scrollTop=box.scrollHeight;
+}
+</script>
+</body>
+</html>
